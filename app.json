@@ -2,11 +2,13 @@
   "expo": {
     "name": "KIDSBRAND WORLD",
     "slug": "kidsbrand-world",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": false,
     "splash": {
+      "image": "./assets/icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#38BDF8"
     },
@@ -16,12 +18,14 @@
     },
     "android": {
       "package": "com.kidsbrand.world",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#38BDF8"
       },
       "permissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.INTERNET"
       ]
     }
   }
