@@ -1,4 +1,3 @@
-TypeScript
 import { AgeGroupId } from '../types';
 
 export interface AlphabetItem {
@@ -344,9 +343,9 @@ export const READING_STORIES: ReadingStory[] = [
 ];
 
 export const SPEAKING_PHRASES = [
-  { id: 'sp1', en: 'Good morning!', id: 'Selamat pagi!', emoji: '🌅' },
-  { id: 'sp2', en: 'Thank you very much!', id: 'Terima kasih banyak!', emoji: '🙏' },
-  { id: 'sp3', en: 'What is your name?', id: 'Siapa namamu?', emoji: '😊' },
-  { id: 'sp4', en: 'I love learning English!', id: 'Aku suka belajar bahasa Inggris!', emoji: '⭐' },
-  { id: 'sp5', en: 'See you tomorrow!', id: 'Sampai jumpa besok!', emoji: '👋' },
+  { id: 'sp1', en: 'Good morning!', indo: 'Selamat pagi!', emoji: '🌅' },
+  { id: 'sp2', en: 'Thank you very much!', indo: 'Terima kasih banyak!', emoji: '🙏' },
+  { id: 'sp3', en: 'What is your name?', indo: 'Siapa namamu?', emoji: '😊' },
+  { id: 'sp4', en: 'I love learning English!', indo: 'Aku suka belajar bahasa Inggris!', emoji: '⭐' },
+  { id: 'sp5', en: 'See you tomorrow!', indo: 'Sampai jumpa besok!', emoji: '👋' },
 ];
