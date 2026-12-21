@@ -13,69 +13,101 @@ export interface SpeakOptions {
 
 let lastSpokenText = '';
 let lastSpokenOptions: SpeakOptions = {};
+let speechTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function stopSpeech(): void {
+  if (speechTimer) {
+    clearTimeout(speechTimer);
+    speechTimer = null;
+  }
   try {
     Speech.stop();
   } catch {
-    // Abaikaan jika TTS tidak aktif
+    // Abaikan jika TTS belum aktif
   }
 }
 
 export async function isEnglishVoiceAvailable(): Promise<boolean> {
   try {
     const voices = await Speech.getAvailableVoicesAsync();
-    if (!voices || voices.length === 0) return true; // beberapa Android mengembalikan array kosong meski TTS aktif
+    if (!voices || voices.length === 0) return true;
     return voices.some((v) => v.language.toLowerCase().startsWith('en'));
   } catch {
     return true;
   }
 }
 
+function runSpeakWithFallback(
+  text: string,
+  accent: AccentType,
+  volume: number,
+  rate: number,
+  pitch: number,
+  onDone?: () => void,
+  onError?: (message: string) => void
+): void {
+  const attempt = (lang?: string, next?: () => void) => {
+    try {
+      const speakConfig: Speech.SpeechOptions = {
+        volume,
+        rate,
+        pitch,
+        onDone: () => onDone?.(),
+        onError: () => {
+          if (next) {
+            next();
+          } else {
+            onError?.(
+              'Suara tidak bisa diputar. Pastikan volume media nyala & Google Speech Services aktif di pengaturan HP.'
+            );
+          }
+        },
+      };
+      if (lang) speakConfig.language = lang;
+      Speech.speak(text, speakConfig);
+    } catch {
+      if (next) {
+        next();
+      } else {
+        onError?.('Gagal memulai suara perangkat.');
+      }
+    }
+  };
+
+  // Lapis 1: aksen pilihan -> Lapis 2: 'en' -> Lapis 3: default sistem
+  attempt(accent, () => {
+    attempt('en', () => {
+      attempt(undefined);
+    });
+  });
+}
+
 export function speakEnglish(text: string, options: SpeakOptions = {}): void {
-  const cleanText = text.trim();
+  const cleanText = text.replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!cleanText) return;
 
   lastSpokenText = cleanText;
   lastSpokenOptions = options;
 
   const accent: AccentType = options.accent ?? 'en-US';
-  const volume = Math.min(1, Math.max(0.1, options.volume ?? 1));
-  const rate = options.rate ?? 0.9;
-  const pitch = options.pitch ?? 1.05;
+  const volume = Math.min(1, Math.max(0.2, options.volume ?? 1));
+  const rate = options.rate ?? 0.88;
+  const pitch = options.pitch ?? 1.02;
 
   stopSpeech();
 
-  try {
-    Speech.speak(cleanText, {
-      language: accent,
+  // Jeda 90ms wajib di Android agar stop() tidak membatalkan speak() berikutnya
+  speechTimer = setTimeout(() => {
+    runSpeakWithFallback(
+      cleanText,
+      accent,
       volume,
       rate,
       pitch,
-      onDone: () => {
-        options.onDone?.();
-      },
-      onError: () => {
-        // Fallback otomatis ke aksen 'en' umum jika en-US / en-GB tidak tersedia
-        try {
-          Speech.speak(cleanText, {
-            language: 'en',
-            volume,
-            rate,
-            pitch,
-            onDone: () => options.onDone?.(),
-            onError: () => {
-              options.onError?.('Suara bahasa Inggris belum tersedia di perangkat. Cek pengaturan Text-to-Speech Android.');
-            },
-          });
-        } catch {
-          options.onError?.('Gagal memutar suara. Pastikan fitur TTS Android aktif.');
-        }
-      },
-    });
-  } catch {
-    options.onError?.('Gagal memutar suara. Pastikan volume media menyala.');
-  }
+      options.onDone,
+      options.onError
+    );
+  }, 90);
 }
 
 export function repeatLastSpeech(): void {
