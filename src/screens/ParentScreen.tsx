@@ -32,6 +32,7 @@ export default function ParentScreen({
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [newPin, setNewPin] = useState('');
+  const [apiKeyInput, setApiKeyInput] = useState(appState.settings.geminiApiKey ?? '');
 
   const handleUnlock = async () => {
     await playTapFeedback(true);
@@ -41,6 +42,11 @@ export default function ParentScreen({
     } else {
       Alert.alert('PIN Salah', 'Masukkan PIN Orang Tua yang benar (default: 1234).');
     }
+  };
+
+  const handleSaveApiKey = () => {
+    onUpdateSettings({ geminiApiKey: apiKeyInput.trim() });
+    Alert.alert('Berhasil', 'Gemini API Key tersimpan aman di perangkat!');
   };
 
   const handleChangePin = () => {
@@ -239,12 +245,36 @@ export default function ParentScreen({
           )}
         </View>
 
+        {/* Pengaturan Gemini AI Key */}
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>🤖 Gemini API Key (Guru AI)</Text>
+          <View style={styles.rowGap}>
+            <TextInput
+              style={[
+                styles.pinInput,
+                { flex: 1, marginBottom: 0, textAlign: 'left', paddingHorizontal: 14, fontSize: 13 },
+              ]}
+              value={apiKeyInput}
+              onChangeText={setApiKeyInput}
+              secureTextEntry
+              placeholder="Tempel AIza... dari Google AI Studio"
+              placeholderTextColor={COLORS.textMuted}
+            />
+            <TouchableOpacity style={styles.savePinBtn} onPress={handleSaveApiKey}>
+              <Text style={styles.savePinText}>Simpan</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
         {/* Ganti PIN */}
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>🔑 Ubah PIN Orang Tua</Text>
           <View style={styles.rowGap}>
             <TextInput
-              style={[styles.pinInput, { flex: 1, marginBottom: 0, textAlign: 'left', paddingHorizontal: 14 }]}
+              style={[
+                styles.pinInput,
+                { flex: 1, marginBottom: 0, textAlign: 'left', paddingHorizontal: 14 },
+              ]}
               value={newPin}
               onChangeText={setNewPin}
               keyboardType="number-pad"
