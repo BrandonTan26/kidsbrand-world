@@ -47,6 +47,7 @@ export interface AppSettings {
   soundEffectsEnabled: boolean;
   parentPin: string;
   dailyTimeLimitMinutes: number;
+  geminiApiKey: string;
 }
 
 export interface AppStateData {
