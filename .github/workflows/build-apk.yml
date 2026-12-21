@@ -10,6 +10,10 @@ on:
       - 'app.json'
       - 'package.json'
       - 'src/**'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
 
 jobs:
   build-android-apk:
@@ -45,9 +49,13 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk KIDSBRAND-WORLD-release.apk
+
+      - name: Publish APK directly to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: KIDSBRAND-WORLD-release-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
+          tag_name: latest
+          name: KIDSBRAND WORLD APK Release
+          files: KIDSBRAND-WORLD-release.apk
+          body: Download file KIDSBRAND-WORLD-release.apk langsung di bawah (tanpa ekstrak ZIP).
