@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "KIDSBRAND WORLD",
+    "slug": "kidsbrand-world",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#38BDF8"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kidsbrand.world"
+    },
+    "android": {
+      "package": "com.kidsbrand.world",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#38BDF8"
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-speech"
+    ]
+  }
+}
