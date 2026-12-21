@@ -25,9 +25,10 @@ import LearnHubScreen from './src/screens/LearnHubScreen';
 import LearnModuleScreen from './src/screens/LearnModuleScreen';
 import GamesHubScreen from './src/screens/GamesHubScreen';
 import GamePlayScreen from './src/screens/GamePlayScreen';
+import AiTutorScreen from './src/screens/AiTutorScreen';
 import ParentScreen from './src/screens/ParentScreen';
 
-type TabKey = 'home' | 'learn' | 'games' | 'parent';
+type TabKey = 'home' | 'learn' | 'games' | 'ai' | 'parent';
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -128,6 +129,7 @@ export default function App() {
     { key: 'home', label: 'Home', emoji: '🏠' },
     { key: 'learn', label: 'Belajar', emoji: '📚' },
     { key: 'games', label: 'Game', emoji: '🎮' },
+    { key: 'ai', label: 'AI', emoji: '🤖' },
     { key: 'parent', label: 'Ortu', emoji: '🔒' },
   ];
 
@@ -186,6 +188,16 @@ export default function App() {
             onFinishGame={handleGameReward}
           />
         )}
+        {activeTab === 'ai' && (
+          <AiTutorScreen
+            profile={activeProfile}
+            apiKey={appState.settings.geminiApiKey}
+            accent={appState.settings.accent}
+            volume={appState.settings.volume}
+            onGoToParent={() => setActiveTab('parent')}
+            onReward={(t, xp, st) => handleLearnReward(t, xp, st)}
+          />
+        )}
         {activeTab === 'parent' && (
           <ParentScreen
             appState={appState}
@@ -239,21 +251,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: COLORS.surface,
     paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 6,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     ...SHADOW.card,
   },
   tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   tabPill: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
   },
   tabPillActive: { backgroundColor: '#E0F2FE' },
-  tabEmoji: { fontSize: 22 },
+  tabEmoji: { fontSize: 20 },
   tabLabel: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
     color: COLORS.textMuted,
     marginTop: 2,
