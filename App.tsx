@@ -15,11 +15,14 @@ import {
   getInitialState,
   loadAppState,
   switchActiveProfile,
+  updateActiveProfile,
   updateSettings,
 } from './src/services/storageService';
+import { applyActivityReward } from './src/services/rewardService';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import LearnHubScreen from './src/screens/LearnHubScreen';
+import LearnModuleScreen from './src/screens/LearnModuleScreen';
 import GamesHubScreen from './src/screens/GamesHubScreen';
 import ParentScreen from './src/screens/ParentScreen';
 
@@ -30,6 +33,7 @@ export default function App() {
   const [appState, setAppState] = useState<AppStateData>(getInitialState());
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('home');
+  const [activeLearnModule, setActiveLearnModule] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -61,7 +65,25 @@ export default function App() {
   const handleSwitchProfile = async (profileId: string) => {
     const nextState = await switchActiveProfile(appState, profileId);
     setAppState(nextState);
+    setActiveLearnModule(null);
     setActiveTab('home');
+  };
+
+  const handleReward = async (
+    title: string,
+    xpEarned: number,
+    starsEarned: number,
+    newWords: string[] = []
+  ) => {
+    const nextState = await updateActiveProfile(appState, (profile) =>
+      applyActivityReward(
+        profile,
+        { title, category: 'learn', score: 100, xpEarned, starsEarned },
+        newWords,
+        1
+      )
+    );
+    setAppState(nextState);
   };
 
   if (loading) {
@@ -98,15 +120,30 @@ export default function App() {
             profile={activeProfile}
             accent={appState.settings.accent}
             volume={appState.settings.volume}
-            onGoToLearn={() => setActiveTab('learn')}
+            onGoToLearn={() => {
+              setActiveLearnModule(null);
+              setActiveTab('learn');
+            }}
             onGoToGames={() => setActiveTab('games')}
             onGoToParent={() => setActiveTab('parent')}
           />
         )}
-        {activeTab === 'learn' && (
+        {activeTab === 'learn' && !activeLearnModule && (
           <LearnHubScreen
             accent={appState.settings.accent}
             volume={appState.settings.volume}
+            onSelectModule={(id) => setActiveLearnModule(id)}
+          />
+        )}
+        {activeTab === 'learn' && activeLearnModule && (
+          <LearnModuleScreen
+            moduleId={activeLearnModule}
+            ageGroup={activeProfile.ageGroup}
+            accent={appState.settings.accent}
+            volume={appState.settings.volume}
+            soundEffectsEnabled={appState.settings.soundEffectsEnabled}
+            onBack={() => setActiveLearnModule(null)}
+            onReward={handleReward}
           />
         )}
         {activeTab === 'games' && (
@@ -134,7 +171,10 @@ export default function App() {
               key={tab.key}
               style={styles.tabItem}
               activeOpacity={0.8}
-              onPress={() => setActiveTab(tab.key)}
+              onPress={() => {
+                setActiveLearnModule(null);
+                setActiveTab(tab.key);
+              }}
             >
               <View style={[styles.tabPill, active && styles.tabPillActive]}>
                 <Text style={styles.tabEmoji}>{tab.emoji}</Text>
