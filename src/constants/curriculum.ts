@@ -83,4 +83,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   soundEffectsEnabled: true,
   parentPin: '1234',
   dailyTimeLimitMinutes: 30,
+  geminiApiKey: '',
 };
