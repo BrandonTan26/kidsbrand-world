@@ -44,18 +44,12 @@ export default function LearnModuleScreen({
   onBack,
   onReward,
 }: LearnModuleScreenProps) {
-  // Alphabet state
   const [selectedLetterIdx, setSelectedLetterIdx] = useState(0);
   const [quizLetterTargetIdx, setQuizLetterTargetIdx] = useState(2);
-
-  // Vocab state
   const [selectedCatId, setSelectedCatId] = useState(VOCAB_CATEGORIES[0].id);
 
-  // Listening state
   const allVocab = useMemo(() => VOCAB_CATEGORIES.flatMap((c) => c.items), []);
   const [listenIndex, setListenIndex] = useState(0);
-
-  // Reading state
   const [showTranslation, setShowTranslation] = useState(false);
 
   const speak = (text: string) => {
@@ -284,7 +278,7 @@ export default function LearnModuleScreen({
               <View key={phrase.id} style={styles.card}>
                 <Text style={{ fontSize: 36 }}>{phrase.emoji}</Text>
                 <Text style={styles.wordTitle}>{phrase.en}</Text>
-                <Text style={styles.sentence}>{phrase.id}</Text>
+                <Text style={styles.sentence}>{phrase.indo}</Text>
                 <View style={styles.choiceRow}>
                   <TouchableOpacity
                     style={[styles.audioBtn, { flex: 1, backgroundColor: COLORS.skyBlueDark }]}
