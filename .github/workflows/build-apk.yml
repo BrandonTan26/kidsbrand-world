@@ -41,7 +41,9 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Prebuild Android project
-        run: npx expo prebuild --platform android --non-interactive
+        env:
+          CI: 1
+        run: npx expo prebuild --platform android
 
       - name: Build Release APK
         working-directory: android
